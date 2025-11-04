@@ -1,0 +1,57 @@
+#include <Servo.h>
+
+Servo feederServo;
+
+// Pin setup
+const int trigPin = 7;
+const int echoPin = 6;
+const int servoPin = 9;
+
+// Distance threshold in cm (adjust to your cat-sized needs)
+const int openDistance = 15; 
+
+// Servo positions
+const int closedPos = 0;
+const int openPos = 90;
+
+long duration;
+int distance;
+
+void setup() {
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  feederServo.attach(servoPin);
+  
+  feederServo.write(closedPos); // start closed
+  Serial.begin(9600);
+}
+
+void loop() {
+
+  // Trigger ultrasonic pulse
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  // Read echo
+  duration = pulseIn(echoPin, HIGH);
+  
+  // Convert to cm
+  distance = duration * 0.034 / 2;
+
+  // Debug
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+  // If kitty approaches, open lid
+  if (distance <= openDistance && distance > 0) {
+    feederServo.write(openPos);
+  } else {
+    feederServo.write(closedPos);
+  }
+
+  delay(150);
+}
